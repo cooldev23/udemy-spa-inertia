@@ -18,7 +18,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => ucwords(fake()->unique()->words(rand(1, 2), true))
         ];
     }
 }
