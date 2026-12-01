@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
   Card,
@@ -11,10 +12,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog.vue';
 import Button from '@/components/ui/button/Button.vue';
 import { create as productsCreate, show, edit, destroy } from '@/routes/products';
 
@@ -24,11 +24,30 @@ const props = defineProps({
     required: true
   }
 })
+
+const productToDelete = ref(null);
+
+const confirmDelete = () => {
+  if (!productToDelete.value) return;
+
+  router.visit(destroy(productToDelete.value.id), {
+    preserveScroll: true,
+    onStart: () => {
+      isDeleting.value = true;
+    },
+    onSuccess: () => {
+      productToDelete.value = null;
+    },
+    onFinish: () => {
+      isDeleting.value = false;
+    },
+  });
+};
 </script>
 
 <template>
-
   <Head title="Products" />
+
   <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
     <Card class="rounded-xl">
       <CardHeader class="ps-3 border-b flex justify-between items-center">
@@ -84,9 +103,17 @@ const props = defineProps({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" class="w-56">
-                    <DropdownMenuItem as-child><Link :href="show(product)">Show</Link></DropdownMenuItem>
-                    <DropdownMenuItem as-child><Link :href="edit(product)">Edit</Link></DropdownMenuItem>
-                    <DropdownMenuItem as-child><Link :href="destroy(product)">Delete</Link></DropdownMenuItem>
+                    <DropdownMenuItem as-child>
+                      <Link :href="show(product)">Show</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem as-child>
+                      <Link :href="edit(product)">Edit</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      class="w-full cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:text-red-400 dark:focus:text-red-300 dark:focus:bg-red-950/60"
+                      @select="productToDelete = product">
+                      Delete
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </td>
@@ -95,5 +122,11 @@ const props = defineProps({
         </table>
       </CardContent>
     </Card>
+    <!-- confirmation modal -->
+    <ConfirmDeleteDialog
+        :item="productToDelete"
+        :destroy-route="destroy"
+        @close="productToDelete = null"
+    />
   </div>
 </template>
