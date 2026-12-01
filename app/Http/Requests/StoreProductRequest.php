@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 class StoreProductRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class StoreProductRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +24,53 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => [
+                'required',
+                'string',
+                'min:10'
+            ],
+            'brand' => [
+                'required',
+                'string',
+                'min:5'
+            ],
+            'category_id' => [
+                'required',
+                'exists:categories,id'
+            ],
+            'price' => [
+                'required',
+                'numeric'
+            ],
+            'weight' => [
+                'required',
+                'numeric'
+            ],
+            'description' => [
+                'required',
+                'string'
+            ]
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'category_id' => 'category'
+        ];
+    }
+
+
+    // #[Override]
+    // /**
+    //  * Prepare data for validation.
+    //  *
+    //  * @return void
+    //  */
+    // public function prepareForValidation(): void
+    // {
+    //     $this->merge([
+    //         'price' => $this->price * 100
+    //     ]);
+    // }
 }

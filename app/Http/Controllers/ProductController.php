@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Product;
 
 class ProductController extends Controller
@@ -13,7 +15,11 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $products = auth()->user()->products()->latest()->get();
+        return inertia('products/Index', [
+            // 'products' => ProductResource::collection($products)
+            'products' => $products->toResourceCollection()
+        ]);
     }
 
     /**
@@ -21,7 +27,10 @@ class ProductController extends Controller
      */
     public function create()
     {
-        //
+        $categories = Category::orderBy('name')->get();
+        return inertia('products/Create', [
+            'categories' => $categories->toResourceCollection()
+        ]);
     }
 
     /**
@@ -29,7 +38,9 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request)
     {
-        //
+        $request->user()->products()->create($request->validated());
+
+        return redirect()->route('products.index');
     }
 
     /**
@@ -37,7 +48,9 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        //
+        return inertia('products/Show', [
+            'product' => $product
+        ]);
     }
 
     /**
