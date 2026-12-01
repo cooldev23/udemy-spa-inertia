@@ -1,46 +1,62 @@
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3';
-import { store, index as productsIndex } from '@/routes/products';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { update, store, index as productsIndex } from '@/routes/products';
 import Input from '@/components/ui/input/Input.vue';
 import Label from '@/components/ui/label/Label.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import InputError from '@/components/InputError.vue';
 import Textarea from '@/components/ui/textarea/Textarea.vue';
 import Button from '@/components/ui/button/Button.vue';
 import TextLink from '@/components/TextLink.vue';
+import { computed, ref } from 'vue';
+import { destroy } from '@/routes/products';
+import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog.vue';
 
 const props = defineProps({
   categories: {
     type: Array,
     required: true
+  },
+  product: {
+    type: Object,
+    default: {}
   }
 })
 
 const form = useForm({
-  name: '',
-  brand: '',
-  category_id: '',
-  price: null,
-  weight: null,
-  description: ''
+  name: props.product?.name ?? '',
+  brand: props.product?.brand ?? '',
+  category_id: props.product?.category?.id ? String(props.product.category.id) : '',
+  price: props.product?.price ?? null,
+  weight: props.product?.weight ?? null,
+  description: props.product?.description ?? ''
 })
 
+const productToDelete = ref(null);
+
+const isEdit = computed(() => Boolean(props.product?.id))
+
 const submit = () => {
-  form.submit(store(), {
-    onSuccess: () => form.reset(),
+  const action = isEdit.value
+    ? update(props.product.id)
+    : store();
+
+  form.submit(action, {
+    preserveScroll: true,
+    onSuccess: () => !isEdit.value && form.reset(),
   });
 };
 </script>
 
 <template>
 
-  <Head title="Add New Product" />
+  <Head :title="isEdit ? 'Update Product' : 'Add New Product'" />
 
   <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
     <Card class="mx-auto rounded-xl w-175">
       <CardHeader class="ps-3 border-b flex justify-between items-center">
-        <CardTitle class="text-xl">Add Product</CardTitle>
+        <CardTitle class="text-xl">{{ isEdit ? 'Update' : 'Add' }} Product</CardTitle>
       </CardHeader>
       <CardContent>
         <form @submit.prevent="submit">
@@ -101,14 +117,21 @@ const submit = () => {
             </div>
           </div>
           <hr class="my-3" />
-          <div class="space-x-2">
-            <Button type="submit"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-              :disabled="form.processing">Save</Button>
-            <TextLink :href="productsIndex()">Cancel</TextLink>
+          <div class="flex justify-between items-center">
+            <div class="space-x-2">
+              <Button type="submit"
+                class="cursor-point text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+                :disabled="form.processing">{{ isEdit ? 'Update' : 'Save' }}</Button>
+              <TextLink :href="productsIndex()">Cancel</TextLink>
+            </div>
+            <Button v-if="isEdit" type="button" variant="destructive" @click.prevent="productToDelete = product">
+              Delete
+            </Button>
           </div>
         </form>
       </CardContent>
     </Card>
+    <!-- confirmation modal -->
+    <ConfirmDeleteDialog :item="productToDelete" :destroy-route="destroy" @close="productToDelete = null" />
   </div>
 </template>

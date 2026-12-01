@@ -28,7 +28,7 @@ class ProductController extends Controller
     public function create()
     {
         $categories = Category::orderBy('name')->get();
-        return inertia('products/Create', [
+        return inertia('products/ProductForm', [
             'categories' => $categories->toResourceCollection()
         ]);
     }
@@ -38,9 +38,9 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request)
     {
-        $request->user()->products()->create($request->validated());
+        $product = $request->user()->products()->create($request->validated());
 
-        return redirect()->route('products.index');
+        return redirect()->route('products.index')->with('message', 'Product ' . $product->name . ' has been created.');
     }
 
     /**
@@ -49,7 +49,7 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         return inertia('products/Show', [
-            'product' => $product
+            'product' => ProductResource::make($product)
         ]);
     }
 
@@ -58,7 +58,11 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        //
+        $categories = Category::orderBy('name')->get();
+        return inertia('products/ProductForm', [
+            'categories' => $categories->toResourceCollection(),
+            'product' => ProductResource::make($product)
+        ]);
     }
 
     /**
@@ -66,7 +70,9 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product)
     {
-        //
+        $product->update($request->validated());
+
+        return redirect()->route('products.index')->with('message', 'Product ' . $product->name . ' has been successfully updated.');
     }
 
     /**
@@ -74,6 +80,8 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        //
+        $product->delete();
+
+        return redirect()->route('products.index')->with('message', 'Product ' . $product->name . ' has been successfully deleted.');
     }
 }

@@ -60,7 +60,6 @@ class StoreProductRequest extends FormRequest
         ];
     }
 
-
     // #[Override]
     // /**
     //  * Prepare data for validation.
