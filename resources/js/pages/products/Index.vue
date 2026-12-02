@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps } from '@inertiajs/vue3';
 import {
   Card,
   CardContent,
@@ -16,7 +16,20 @@ import {
 } from '@/components/ui/dropdown-menu';
 import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog.vue';
 import Button from '@/components/ui/button/Button.vue';
+import { dashboard } from '@/routes';
 import { create as productsCreate, show, edit, destroy } from '@/routes/products';
+
+setLayoutProps({
+  breadcrumbs: [
+    {
+      title: 'Dashboard',
+      href: dashboard(),
+    },
+    {
+      title: 'Products',
+    },
+  ],
+});
 
 const props = defineProps({
   products: {
@@ -26,26 +39,10 @@ const props = defineProps({
 })
 
 const productToDelete = ref(null);
-
-const confirmDelete = () => {
-  if (!productToDelete.value) return;
-
-  router.visit(destroy(productToDelete.value.id), {
-    preserveScroll: true,
-    onStart: () => {
-      isDeleting.value = true;
-    },
-    onSuccess: () => {
-      productToDelete.value = null;
-    },
-    onFinish: () => {
-      isDeleting.value = false;
-    },
-  });
-};
 </script>
 
 <template>
+
   <Head title="Products" />
 
   <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
@@ -123,10 +120,6 @@ const confirmDelete = () => {
       </CardContent>
     </Card>
     <!-- confirmation modal -->
-    <ConfirmDeleteDialog
-        :item="productToDelete"
-        :destroy-route="destroy"
-        @close="productToDelete = null"
-    />
+    <ConfirmDeleteDialog :item="productToDelete" :destroy-route="destroy" @close="productToDelete = null" />
   </div>
 </template>

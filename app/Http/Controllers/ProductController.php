@@ -40,7 +40,10 @@ class ProductController extends Controller
     {
         $product = $request->user()->products()->create($request->validated());
 
-        return redirect()->route('products.index')->with('message', 'Product ' . $product->name . ' has been created.');
+        return redirect()->route('products.index')->with('toast', [
+            'type' => 'success',
+            'message' => 'Product created successfully!'
+        ]);
     }
 
     /**
@@ -72,7 +75,10 @@ class ProductController extends Controller
     {
         $product->update($request->validated());
 
-        return redirect()->route('products.index')->with('message', 'Product ' . $product->name . ' has been successfully updated.');
+        return redirect()->route('products.index')->with('toast', [
+            'type' => 'success',
+            'message' => 'Product updated successfully!'
+        ]);
     }
 
     /**
@@ -82,6 +88,9 @@ class ProductController extends Controller
     {
         $product->delete();
 
-        return redirect()->route('products.index')->with('message', 'Product ' . $product->name . ' has been successfully deleted.');
+        return redirect()->route('products.index')->with('toast', [
+            'type' => 'success',
+            'message' => 'Product deleted successfully!'
+        ]);
     }
 }

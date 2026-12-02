@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps } from '@inertiajs/vue3';
 import {
   Card,
   CardContent,
@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import TextLink from '@/components/TextLink.vue';
+import { dashboard } from '@/routes';
 import { index as productsIndex, edit } from '@/routes/products';
 
 const props = defineProps({
@@ -15,9 +16,26 @@ const props = defineProps({
     required: true
   }
 })
+
+setLayoutProps({
+  breadcrumbs: [
+    {
+      title: 'Dashboard',
+      href: dashboard(),
+    },
+    {
+      title: 'Products',
+      href: productsIndex(),
+    },
+    {
+      title: props.product.name,
+    },
+  ],
+});
 </script>
 
 <template>
+
   <Head title="Show Product" />
 
   <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">

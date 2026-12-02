@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm, setLayoutProps } from '@inertiajs/vue3';
 import { update, store, index as productsIndex } from '@/routes/products';
 import Input from '@/components/ui/input/Input.vue';
 import Label from '@/components/ui/label/Label.vue';
@@ -11,7 +11,10 @@ import Button from '@/components/ui/button/Button.vue';
 import TextLink from '@/components/TextLink.vue';
 import { computed, ref } from 'vue';
 import { destroy } from '@/routes/products';
+import { dashboard } from '@/routes';
 import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog.vue';
+
+
 
 const props = defineProps({
   categories: {
@@ -36,6 +39,22 @@ const form = useForm({
 const productToDelete = ref(null);
 
 const isEdit = computed(() => Boolean(props.product?.id))
+
+setLayoutProps({
+  breadcrumbs: [
+    {
+      title: 'Dashboard',
+      href: dashboard(),
+    },
+    {
+      title: 'Products',
+      href: productsIndex(),
+    },
+    {
+      title: isEdit.value ? 'Edit ' + props.product.name : 'Add Product',
+    },
+  ],
+});
 
 const submit = () => {
   const action = isEdit.value
